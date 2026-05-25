@@ -1,0 +1,287 @@
+{% extends "base.html" %}
+
+{% block title %}RevyAI — مطالبة {{ claim.form_id }}{% endblock %}
+
+{% block head %}
+<style>
+    .page-wrap { max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--muted);
+        text-decoration: none;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        transition: color .15s;
+    }
+    .back-link:hover { color: var(--navy); }
+
+    /* Claim header card */
+    .claim-header-card {
+        background: var(--navy);
+        border-radius: 16px;
+        padding: 1.5rem 2rem;
+        margin-bottom: 1.5rem;
+        color: white;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2rem;
+        align-items: center;
+        justify-content: space-between;
+    }
+    .claim-form-id { font-size: 1.5rem; font-weight: 800; letter-spacing: -0.5px; }
+    .claim-meta { display: flex; flex-wrap: wrap; gap: 1.5rem; }
+    .meta-item { }
+    .meta-label { font-size: 0.7rem; color: rgba(255,255,255,0.5); font-weight: 600; text-transform: uppercase; letter-spacing: .4px; }
+    .meta-val   { font-size: 0.95rem; font-weight: 700; color: white; margin-top: 2px; }
+
+    /* Amount summary */
+    .amount-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+    .amount-card {
+        background: white;
+        border-radius: 12px;
+        padding: 1.1rem 1.3rem;
+        border: 1px solid var(--border);
+        text-align: center;
+    }
+    .amount-label { font-size: 0.75rem; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+    .amount-val   { font-size: 1.4rem; font-weight: 800; }
+
+    /* Services table */
+    .section-title { font-size: 1rem; font-weight: 800; color: var(--navy); margin-bottom: 0.8rem; }
+    .table-wrap { overflow-x: auto; border-radius: 16px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; background: white; }
+    thead { background: #F8FAFC; }
+    thead th {
+        color: var(--muted);
+        font-weight: 700;
+        padding: 11px 14px;
+        text-align: right;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: .3px;
+        border-bottom: 2px solid var(--border);
+        white-space: nowrap;
+    }
+    tbody tr { border-bottom: 1px solid #F1F5F9; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #FAFBFC; }
+    td { padding: 13px 14px; vertical-align: top; }
+
+    .svc-name { font-weight: 700; color: var(--navy); font-size: 0.88rem; }
+    .svc-code  { font-size: 0.72rem; color: var(--muted); margin-top: 3px; font-family: monospace; }
+    .td-amount { font-weight: 700; white-space: nowrap; }
+    .td-approved { color: var(--green); font-weight: 800; }
+
+    .reason-text { font-size: 0.8rem; color: var(--navy); line-height: 1.5; max-width: 280px; }
+    .reason-en   { font-size: 0.72rem; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+
+    .step-badge {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 6px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        background: #EEF2FF;
+        color: #4338CA;
+        white-space: nowrap;
+    }
+
+    /* Check steps accordion */
+    .checks-toggle {
+        font-size: 0.75rem;
+        color: var(--cyan);
+        cursor: pointer;
+        font-weight: 700;
+        margin-top: 4px;
+        display: block;
+        border: none;
+        background: none;
+        padding: 0;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .checks-detail {
+        display: none;
+        margin-top: 8px;
+        padding: 8px;
+        background: #F8FAFC;
+        border-radius: 8px;
+        font-size: 0.72rem;
+    }
+    .checks-detail.open { display: block; }
+    .check-step-row { display: flex; gap: 8px; align-items: flex-start; padding: 3px 0; border-bottom: 1px solid #EEF2FF; }
+    .check-step-row:last-child { border-bottom: none; }
+    .check-name { font-weight: 700; min-width: 80px; color: var(--navy); }
+    .check-pass { color: var(--green); }
+    .check-fail { color: var(--red); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+
+    <a href="/results" class="back-link">← العودة إلى النتائج</a>
+
+    <!-- Claim header -->
+    <div class="claim-header-card">
+        <div>
+            <div style="font-size:0.72rem;color:rgba(255,255,255,0.5);font-weight:600;margin-bottom:4px">FORM ID</div>
+            <div class="claim-form-id">{{ claim.form_id }}</div>
+        </div>
+        <div class="claim-meta">
+            <div class="meta-item">
+                <div class="meta-label">العضو</div>
+                <div class="meta-val">{{ claim.member_name or '—' }}</div>
+            </div>
+            <div class="meta-item">
+                <div class="meta-label">المزود</div>
+                <div class="meta-val">{{ claim.provider_name or '—' }}</div>
+            </div>
+            <div class="meta-item">
+                <div class="meta-label">تاريخ الخدمة</div>
+                <div class="meta-val">{{ claim.date_of_service or '—' }}</div>
+            </div>
+            <div class="meta-item">
+                <div class="meta-label">الحالة</div>
+                <div class="meta-val">
+                    {% if claim.status == 'APPROVED' %}✅ موافق عليها
+                    {% elif claim.status == 'PARTIAL' %}⚠️ موافقة جزئية
+                    {% else %}❌ مرفوضة{% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Amount summary -->
+    <div class="amount-row">
+        <div class="amount-card">
+            <div class="amount-label">💰 إجمالي المطالب</div>
+            <div class="amount-val" style="color:var(--navy)">{{ "{:,.2f}".format(claim.total_billed | float) }} EGP</div>
+        </div>
+        <div class="amount-card">
+            <div class="amount-label">✅ المعتمد</div>
+            <div class="amount-val" style="color:var(--green)">{{ "{:,.2f}".format(claim.total_approved | float) }} EGP</div>
+        </div>
+        <div class="amount-card">
+            <div class="amount-label">❌ المرفوض</div>
+            <div class="amount-val" style="color:var(--red)">{{ "{:,.2f}".format(claim.total_rejected | float) }} EGP</div>
+        </div>
+    </div>
+
+    <!-- Services table -->
+    <div class="section-title">تفاصيل الخدمات ({{ claim.lines | length }} سطر)</div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>اسم الخدمة</th>
+                    <th>ICD-10</th>
+                    <th>CPT</th>
+                    <th>المطالب</th>
+                    <th>المعتمد</th>
+                    <th>القرار</th>
+                    <th>كود الرفض</th>
+                    <th>مرحلة الرفض</th>
+                    <th>السبب</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for i, line in claim.lines | enumerate %}
+                <tr>
+                    <td style="color:var(--muted);font-size:0.8rem;font-weight:600">{{ i + 1 }}</td>
+                    <td>
+                        <div class="svc-name">{{ line.item_name or '—' }}</div>
+                    </td>
+                    <td>
+                        {% if line.icd_code %}
+                            <span class="svc-code" style="font-size:0.8rem;color:var(--navy);font-weight:700">{{ line.icd_code }}</span>
+                        {% else %}
+                            <span style="color:var(--muted)">—</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if line.cpt_code %}
+                            <span class="svc-code" style="font-size:0.8rem;color:var(--navy);font-weight:700">{{ line.cpt_code }}</span>
+                        {% else %}
+                            <span style="color:var(--muted)">—</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="td-amount">{{ "{:,.2f}".format(line.billed_amount | float) }}</span>
+                    </td>
+                    <td>
+                        <span class="td-amount td-approved">{{ "{:,.2f}".format(line.approved_amount | float) }}</span>
+                    </td>
+                    <td>
+                        {% if line.decision == 'APPROVED' %}
+                            <span class="badge badge-approved">✅ موافق</span>
+                        {% elif line.decision == 'PARTIAL' %}
+                            <span class="badge badge-partial">⚠️ جزئي</span>
+                        {% else %}
+                            <span class="badge badge-rejected">❌ مرفوض</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                     {% if line.rejection_code %}
+                      <span class="step-badge" style="background:#FEE2E2;color:#B91C1C">
+                     {{ line.rejection_code }}
+                       </span>
+                     {% else %}
+                       <span style="color:var(--muted);font-size:0.8rem">—</span>
+                      {% endif %}
+                </td>
+                    <td>
+                        {% if line.failed_step %}
+                            <span class="step-badge">{{ line.failed_step }}</span>
+                        {% else %}
+                            <span style="color:var(--muted);font-size:0.8rem">—</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="reason-text">{{ line.reason_ar or '—' }}</div>
+                        {% if line.reason_en %}
+                        <div class="reason-en">{{ line.reason_en }}</div>
+                        {% endif %}
+
+                        {% if line.checks %}
+                        <button class="checks-toggle" onclick="toggleChecks(this)">▶ تفاصيل الفحوصات</button>
+                        <div class="checks-detail">
+                            {% for step_name, step_res in line.checks.items() %}
+                            <div class="check-step-row">
+                                <span class="check-name">{{ step_name }}</span>
+                                <span class="{{ 'check-pass' if step_res.get('pass', True) else 'check-fail' }}">
+                                    {{ '✅' if step_res.get('pass', True) else '❌' }}
+                                </span>
+                                <span style="color:var(--muted)">{{ step_res.get('reason_ar', '') or step_res.get('reason_en', '') | truncate(80) }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleChecks(btn) {
+    const detail = btn.nextElementSibling;
+    const open = detail.classList.toggle('open');
+    btn.textContent = (open ? '▼ ' : '▶ ') + 'تفاصيل الفحوصات';
+}
+</script>
+{% endblock %}

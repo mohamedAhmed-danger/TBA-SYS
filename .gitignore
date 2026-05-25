@@ -1,0 +1,8 @@
+myenv
+__pycache__
+.env
+storage/uploads
+*.pyc
+uploads/*
+data/*
+database/*

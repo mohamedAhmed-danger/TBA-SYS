@@ -1,0 +1,328 @@
+{% extends "base.html" %}
+
+{% block title %}RevyAI — نتائج المراجعة{% endblock %}
+
+{% block head %}
+<style>
+    .page-wrap { max-width: 1300px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+    /* Summary cards */
+    .summary-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 1rem;
+        margin-bottom: 2rem;
+    }
+    .stat-card {
+        background: white;
+        border-radius: 14px;
+        padding: 1.2rem 1.4rem;
+        border: 1px solid var(--border);
+        box-shadow: 0 1px 6px rgba(0,0,0,0.05);
+        transition: transform .2s;
+    }
+    .stat-card:hover { transform: translateY(-2px); }
+    .stat-label { font-size: 0.75rem; color: var(--muted); font-weight: 600; margin-bottom: 6px; text-transform: uppercase; letter-spacing: .4px; }
+    .stat-value { font-size: 1.7rem; font-weight: 800; line-height: 1; }
+    .stat-value.navy  { color: var(--navy); }
+    .stat-value.green { color: var(--green); }
+    .stat-value.amber { color: #D97706; }
+    .stat-value.red   { color: var(--red); }
+    .stat-value.cyan  { color: #0891B2; }
+    .stat-sub { font-size: 0.72rem; color: var(--muted); margin-top: 4px; }
+
+    /* Toolbar */
+    .toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+    .toolbar h2 { font-size: 1.1rem; font-weight: 800; color: var(--navy); }
+    .toolbar-right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+    .filter-btn {
+        padding: 7px 14px;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        border: 2px solid transparent;
+        cursor: pointer;
+        transition: all .15s;
+        background: #F1F5F9;
+        color: var(--muted);
+    }
+    .filter-btn.active-all      { background: var(--navy); color: white; }
+    .filter-btn.active-approved { background: #DCFCE7; color: #166534; border-color: #BBF7D0; }
+    .filter-btn.active-partial  { background: #FEF9C3; color: #854D0E; border-color: #FDE68A; }
+    .filter-btn.active-rejected { background: #FEE2E2; color: #991B1B; border-color: #FECACA; }
+
+    .search-input {
+        padding: 8px 14px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        font-size: 0.85rem;
+        width: 220px;
+        outline: none;
+        transition: border .2s;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .search-input:focus { border-color: var(--cyan); }
+
+    .export-btn {
+        background: var(--navy);
+        color: white;
+        padding: 8px 18px;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 0.85rem;
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        transition: all .2s;
+    }
+    .export-btn:hover { background: #1a2540; transform: translateY(-1px); }
+
+    /* Table */
+    .table-card { border-radius: 16px; overflow: hidden; border: 1px solid var(--border); background: white; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+    thead { background: var(--navy); }
+    thead th { color: rgba(255,255,255,0.8); font-weight: 600; padding: 13px 16px; text-align: right; font-size: 0.78rem; white-space: nowrap; }
+    tbody tr { border-bottom: 1px solid #F1F5F9; cursor: pointer; transition: background .15s; }
+    tbody tr:hover { background: #F8FAFC; }
+    tbody tr:last-child { border-bottom: none; }
+    td { padding: 13px 16px; vertical-align: middle; }
+    .td-form { font-weight: 700; color: var(--navy); font-size: 0.8rem; }
+    .td-name { font-weight: 600; }
+    .td-provider { color: var(--muted); font-size: 0.82rem; }
+    .td-amount { font-weight: 700; font-size: 0.9rem; }
+    .td-lines { color: var(--muted); font-size: 0.8rem; }
+    .view-link {
+        color: var(--cyan);
+        font-weight: 700;
+        font-size: 0.8rem;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+    .view-link:hover { text-decoration: underline; }
+
+    .empty-state { text-align: center; padding: 4rem 2rem; color: var(--muted); }
+    .empty-state p { font-size: 1rem; margin-top: 0.5rem; }
+
+    /* Pagination */
+    .pagination { display: flex; justify-content: center; gap: 6px; margin-top: 1.5rem; flex-wrap: wrap; }
+    .page-btn {
+        width: 36px; height: 36px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: white;
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+        color: var(--navy);
+        display: flex; align-items: center; justify-content: center;
+        transition: all .15s;
+        font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .page-btn:hover { background: #EEF2FF; }
+    .page-btn.active { background: var(--navy); color: white; border-color: var(--navy); }
+    .page-info { font-size: 0.8rem; color: var(--muted); display: flex; align-items: center; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-wrap">
+
+    <!-- Header -->
+    <div style="margin-bottom:1.5rem">
+        <h1 style="font-size:1.4rem;font-weight:800;color:var(--navy)">📋 نتائج المراجعة</h1>
+        <p style="color:var(--muted);font-size:0.85rem;margin-top:4px">{{ summary.filename }}</p>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="summary-grid">
+        <div class="stat-card">
+            <div class="stat-label">إجمالي المطالبات</div>
+            <div class="stat-value navy">{{ summary.total_claims | int }}</div>
+            <div class="stat-sub">نموذج طبي</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">✅ موافق عليها</div>
+            <div class="stat-value green">{{ summary.approved_count | int }}</div>
+            <div class="stat-sub">{{ "%.1f" | format(summary.approved_count / summary.total_claims * 100 if summary.total_claims else 0) }}% من الإجمالي</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">⚠️ موافقة جزئية</div>
+            <div class="stat-value amber">{{ summary.partial_count | int }}</div>
+            <div class="stat-sub">تجاوز التعريفة</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">❌ مرفوضة</div>
+            <div class="stat-value red">{{ summary.rejected_count | int }}</div>
+            <div class="stat-sub">{{ "%.1f" | format(summary.rejected_count / summary.total_claims * 100 if summary.total_claims else 0) }}% من الإجمالي</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">💰 إجمالي المطالب</div>
+            <div class="stat-value cyan" style="font-size:1.2rem">{{ "{:,.0f}".format(summary.total_billed) }}</div>
+            <div class="stat-sub">جنيه مصري</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">✅ المعتمد</div>
+            <div class="stat-value green" style="font-size:1.2rem">{{ "{:,.0f}".format(summary.total_approved) }}</div>
+            <div class="stat-sub">جنيه مصري</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">❌ المرفوض</div>
+            <div class="stat-value red" style="font-size:1.2rem">{{ "{:,.0f}".format(summary.total_rejected) }}</div>
+            <div class="stat-sub">جنيه مصري</div>
+        </div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+        <h2>قائمة المطالبات</h2>
+        <div class="toolbar-right">
+            <input type="text" class="search-input" id="searchInput" placeholder="🔍 بحث باسم أو Form ID...">
+            <button class="filter-btn active-all" onclick="filterStatus('ALL', this)">الكل</button>
+            <button class="filter-btn" onclick="filterStatus('APPROVED', this)">✅ موافق</button>
+            <button class="filter-btn" onclick="filterStatus('PARTIAL', this)">⚠️ جزئي</button>
+            <button class="filter-btn" onclick="filterStatus('REJECTED', this)">❌ مرفوض</button>
+            <a href="/export" class="export-btn">📥 تصدير Excel</a>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-card">
+        <table id="claimsTable">
+            <thead>
+                <tr>
+                    <th>Form ID</th>
+                    <th>اسم العضو</th>
+                    <th>المزود</th>
+                    <th>تاريخ الخدمة</th>
+                    <th>المطالب</th>
+                    <th>المعتمد</th>
+                    <th>الحالة</th>
+                    <th>الخدمات</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="tableBody">
+                {% for claim in results %}
+                <tr class="claim-row"
+                    data-status="{{ claim.status }}"
+                    data-search="{{ claim.form_id }} {{ claim.member_name }} {{ claim.provider_name }}"
+                    onclick="window.location='/results/{{ claim.form_id }}'">
+                    <td><span class="td-form">{{ claim.form_id }}</span></td>
+                    <td><span class="td-name">{{ claim.member_name or '—' }}</span></td>
+                    <td><span class="td-provider">{{ claim.provider_name or '—' }}</span></td>
+                    <td><span class="td-provider">{{ claim.date_of_service or '—' }}</span></td>
+                    <td><span class="td-amount">{{ "{:,.0f}".format(claim.total_billed | float) }} EGP</span></td>
+                    <td>
+                        <span class="td-amount" style="color:var(--green)">
+                            {{ "{:,.0f}".format(claim.total_approved | float) }} EGP
+                        </span>
+                    </td>
+                    <td>
+                        {% if claim.status == 'APPROVED' %}
+                            <span class="badge badge-approved">✅ موافق</span>
+                        {% elif claim.status == 'PARTIAL' %}
+                            <span class="badge badge-partial">⚠️ جزئي</span>
+                        {% else %}
+                            <span class="badge badge-rejected">❌ مرفوض</span>
+                        {% endif %}
+                    </td>
+                    <td><span class="td-lines">{{ claim.lines | length }} سطر</span></td>
+                    <td><a href="/results/{{ claim.form_id }}" class="view-link" onclick="event.stopPropagation()">عرض ←</a></td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="9" class="empty-state">
+                        <p>🔍 لا توجد نتائج</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination info -->
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1rem;flex-wrap:wrap;gap:.5rem">
+        <span class="page-info" id="pageInfo"></span>
+        <div class="pagination" id="pagination"></div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const ROWS_PER_PAGE = 25;
+let currentFilter = 'ALL';
+let currentSearch = '';
+let currentPage   = 1;
+
+const allRows = Array.from(document.querySelectorAll('.claim-row'));
+
+function getVisible() {
+    return allRows.filter(row => {
+        const matchStatus = currentFilter === 'ALL' || row.dataset.status === currentFilter;
+        const matchSearch = !currentSearch || row.dataset.search.toLowerCase().includes(currentSearch.toLowerCase());
+        return matchStatus && matchSearch;
+    });
+}
+
+function render() {
+    const visible = getVisible();
+    const total   = visible.length;
+    const pages   = Math.ceil(total / ROWS_PER_PAGE);
+    currentPage   = Math.min(currentPage, pages || 1);
+
+    allRows.forEach(r => r.style.display = 'none');
+    const start = (currentPage - 1) * ROWS_PER_PAGE;
+    visible.slice(start, start + ROWS_PER_PAGE).forEach(r => r.style.display = '');
+
+    // Page info
+    const from = total === 0 ? 0 : start + 1;
+    const to   = Math.min(start + ROWS_PER_PAGE, total);
+    document.getElementById('pageInfo').textContent = `عرض ${from}–${to} من ${total} مطالبة`;
+
+    // Pagination
+    const pag = document.getElementById('pagination');
+    pag.innerHTML = '';
+    for (let p = 1; p <= pages; p++) {
+        if (pages > 10 && p > 3 && p < pages - 2 && Math.abs(p - currentPage) > 2) {
+            if (p === 4) { const sp = document.createElement('span'); sp.className='page-info'; sp.textContent='...'; pag.appendChild(sp); }
+            continue;
+        }
+        const btn = document.createElement('button');
+        btn.className = 'page-btn' + (p === currentPage ? ' active' : '');
+        btn.textContent = p;
+        btn.onclick = () => { currentPage = p; render(); };
+        pag.appendChild(btn);
+    }
+}
+
+function filterStatus(status, btn) {
+    currentFilter = status;
+    currentPage   = 1;
+    document.querySelectorAll('.filter-btn').forEach(b => {
+        b.className = 'filter-btn';
+    });
+    const cls = status === 'ALL' ? 'active-all' : 'active-' + status.toLowerCase();
+    btn.className = 'filter-btn ' + cls;
+    render();
+}
+
+document.getElementById('searchInput').addEventListener('input', e => {
+    currentSearch = e.target.value;
+    currentPage   = 1;
+    render();
+});
+
+render();
+</script>
+{% endblock %}

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}RevyAI — مراجعة المطالبات{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root {
+            --navy:   #0A0F1E;
+            --cyan:   #00D4FF;
+            --green:  #00C48C;
+            --red:    #FF4D6A;
+            --amber:  #FFB547;
+            --bg:     #F0F4F8;
+            --card:   #FFFFFF;
+            --border: #E2E8F0;
+            --text:   #1A202C;
+            --muted:  #718096;
+        }
+        * { font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background: var(--bg); color: var(--text); }
+
+        /* Navbar */
+        .navbar {
+            background: var(--navy);
+            padding: 0 2rem;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 20px rgba(0,212,255,0.15);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: var(--cyan);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 8px rgba(0,212,255,0.4); }
+            50%       { box-shadow: 0 0 20px rgba(0,212,255,0.8); }
+        }
+        .logo-text { font-size: 1.4rem; font-weight: 800; color: #fff; letter-spacing: -0.5px; }
+        .logo-text span { color: var(--cyan); }
+        .nav-title { color: rgba(255,255,255,0.6); font-size: 0.85rem; font-weight: 500; }
+        .nav-btn {
+            background: var(--cyan);
+            color: var(--navy);
+            font-weight: 700;
+            padding: 8px 18px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            transition: all .2s;
+        }
+        .nav-btn:hover { background: #00b8e0; transform: translateY(-1px); }
+
+        /* Cards */
+        .card {
+            background: var(--card);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            box-shadow: 0 1px 8px rgba(0,0,0,0.06);
+        }
+
+        /* Status badges */
+        .badge-approved { background: #DCFCE7; color: #166534; border: 1px solid #BBF7D0; }
+        .badge-partial  { background: #FEF9C3; color: #854D0E; border: 1px solid #FDE68A; }
+        .badge-rejected { background: #FEE2E2; color: #991B1B; border: 1px solid #FECACA; }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+    </style>
+    {% block head %}{% endblock %}
+</head>
+<body>
+
+<nav class="navbar">
+    <a href="/" class="logo">
+        <div class="logo-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M3 12 Q6 6 12 8 Q18 10 21 6" stroke="#0A0F1E" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                <path d="M3 16 Q6 10 12 12 Q18 14 21 10" stroke="#0A0F1E" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.6"/>
+            </svg>
+        </div>
+        <span class="logo-text">Revy<span>AI</span></span>
+    </a>
+
+    <span class="nav-title">بوابة مراجعة المطالبات الطبية</span>
+
+    <a href="/" class="nav-btn">⬆ رفع ملف جديد</a>
+</nav>
+
+<main>
+    {% block content %}{% endblock %}
+</main>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>
