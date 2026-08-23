@@ -20,4 +20,4 @@ RUN mkdir -p /app/uploads
 
 EXPOSE 3030
 
-CMD ["gunicorn", "-w", "4", "-b", "0.0.0.0:3030", "app:app"]
+CMD ["gunicorn", "--timeout", "600", "-w", "1", "-b", "0.0.0.0:3030", "app:app"]
